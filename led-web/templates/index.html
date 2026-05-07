@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Language" content="vi">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điều khiển 2 LED - Raspberry Pi</title>
+
+    <style>
+        :root {
+            --bg-main: #f4f7fb;
+            --bg-soft: #eaf1fb;
+            --bg-card: #ffffff;
+            --bg-card-soft: #f8fafc;
+
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-soft: #94a3b8;
+
+            --border: #e2e8f0;
+
+            --green: #16a34a;
+            --green-soft: #dcfce7;
+            --green-dark: #15803d;
+
+            --red: #dc2626;
+            --red-soft: #fee2e2;
+            --red-dark: #b91c1c;
+
+            --yellow: #f59e0b;
+            --yellow-soft: #fef3c7;
+            --yellow-dark: #d97706;
+
+            --blue: #2563eb;
+            --blue-soft: #dbeafe;
+            --blue-dark: #1d4ed8;
+
+            --purple: #7c3aed;
+            --purple-soft: #ede9fe;
+            --purple-dark: #6d28d9;
+
+            --shadow-card: 0 16px 38px rgba(15, 23, 42, 0.08);
+            --shadow-soft: 0 10px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+            color: var(--text-main);
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 34%),
+                radial-gradient(circle at top right, rgba(22, 163, 74, 0.10), transparent 30%),
+                linear-gradient(135deg, #f8fafc 0%, #eef4ff 48%, #f4f7fb 100%);
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font-family: inherit;
+        }
+
+        .page {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 34px 0 42px;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 34px;
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(239, 246, 255, 0.92)),
+                radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.12), transparent 34%);
+            box-shadow: var(--shadow-card);
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            right: -90px;
+            top: -90px;
+            width: 260px;
+            height: 260px;
+            border-radius: 999px;
+            background: rgba(37, 99, 235, 0.10);
+            filter: blur(8px);
+        }
+
+        .hero-top {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border: 1px solid rgba(37, 99, 235, 0.22);
+            border-radius: 999px;
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-size: clamp(32px, 5vw, 52px);
+            line-height: 1.08;
+            letter-spacing: -1.2px;
+            color: #0f172a;
+        }
+
+        .subtitle {
+            max-width: 720px;
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 17px;
+            line-height: 1.65;
+        }
+
+        .hero-panel {
+            min-width: 250px;
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .system-label {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .system-value {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+            font-weight: 900;
+            font-size: 14px;
+        }
+
+        .pulse-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 999px;
+            background: var(--green);
+            box-shadow: 0 0 14px rgba(22, 163, 74, 0.72);
+            animation: pulseDot 1.4s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.35);
+                opacity: 0.65;
+            }
+        }
+
+        .hero-stats {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 28px;
+        }
+
+        .stat-card {
+            padding: 16px;
+            border-radius: 20px;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .stat-title {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-top: 24px;
+        }
+
+        .led-card,
+        .control-card,
+        .message-card {
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            background: var(--bg-card);
+            box-shadow: var(--shadow-card);
+        }
+
+        .led-card {
+            position: relative;
+            overflow: hidden;
+            padding: 26px;
+        }
+
+        .led-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent 34%),
+                radial-gradient(circle at bottom left, rgba(22, 163, 74, 0.07), transparent 36%);
+            pointer-events: none;
+        }
+
+        .led-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: -0.3px;
+            color: var(--text-main);
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 900;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+        }
+
+        .chip.on {
+            color: var(--green-dark);
+            background: var(--green-soft);
+            border-color: rgba(22, 163, 74, 0.26);
+        }
+
+        .chip.off {
+            color: var(--red-dark);
+            background: var(--red-soft);
+            border-color: rgba(220, 38, 38, 0.22);
+        }
+
+        .chip.blink {
+            color: #92400e;
+            background: var(--yellow-soft);
+            border-color: rgba(245, 158, 11, 0.30);
+        }
+
+        .chip.alternate {
+            color: var(--purple-dark);
+            background: var(--purple-soft);
+            border-color: rgba(124, 58, 237, 0.28);
+        }
+
+        .led-visual-wrap {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            margin: 18px 0 24px;
+        }
+
+        .led-visual {
+            position: relative;
+            width: 118px;
+            height: 118px;
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #dbe3ef;
+            background: radial-gradient(circle at 35% 25%, #cbd5e1, #94a3b8 58%, #64748b 100%);
+            box-shadow:
+                inset 0 4px 18px rgba(255, 255, 255, 0.45),
+                inset 0 -14px 28px rgba(15, 23, 42, 0.18),
+                0 16px 28px rgba(15, 23, 42, 0.10);
+        }
+
+        .led-visual::before {
+            content: "";
+            width: 58px;
+            height: 58px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.76);
+            box-shadow: inset 0 0 14px rgba(15, 23, 42, 0.12);
+        }
+
+        .led-visual.on {
+            background: radial-gradient(circle at 35% 25%, #bbf7d0, #22c55e 46%, #15803d 100%);
+            box-shadow:
+                0 0 24px rgba(34, 197, 94, 0.50),
+                0 0 62px rgba(34, 197, 94, 0.25),
+                inset 0 4px 18px rgba(255, 255, 255, 0.54),
+                inset 0 -14px 26px rgba(20, 83, 45, 0.22);
+        }
+
+        .led-visual.on::before {
+            background: radial-gradient(circle, #ffffff, #dcfce7 40%, #22c55e);
+            box-shadow: 0 0 20px rgba(220, 252, 231, 0.9);
+        }
+
+        .led-visual.off {
+            background: radial-gradient(circle at 35% 25%, #e2e8f0, #cbd5e1 60%, #94a3b8 100%);
+        }
+
+        /*
+            Chế độ nhấp nháy cùng lúc:
+            - Dùng cho nút "Nhấp nháy" từng LED hoặc "Cùng nhấp nháy".
+            - Hai LED có cùng class blink thì sẽ nháy cùng pha.
+        */
+        .led-visual.blink {
+            animation: ledBlink 1s infinite;
+        }
+
+        @keyframes ledBlink {
+            0%, 49.99%, 100% {
+                filter: brightness(1.08);
+                box-shadow:
+                    0 0 28px rgba(245, 158, 11, 0.55),
+                    0 0 64px rgba(245, 158, 11, 0.24);
+                background: radial-gradient(circle at 35% 25%, #fef3c7, #f59e0b 48%, #b45309 100%);
+            }
+
+            50%, 99.99% {
+                filter: brightness(0.88);
+                box-shadow:
+                    inset 0 4px 18px rgba(255, 255, 255, 0.45),
+                    inset 0 -14px 28px rgba(15, 23, 42, 0.15),
+                    0 14px 24px rgba(15, 23, 42, 0.08);
+                background: radial-gradient(circle at 35% 25%, #e2e8f0, #cbd5e1 60%, #94a3b8 100%);
+            }
+        }
+
+        /*
+            Chế độ nháy qua lại:
+            - Chỉ dùng để hiển thị giao diện.
+            - Không gửi thêm lệnh xuống Raspberry Pi.
+            - LED 1 sáng ở nửa chu kỳ đầu.
+            - LED 2 sáng ở nửa chu kỳ sau.
+        */
+        .led-visual.alternate-led1 {
+            animation: alternateLed1 1s infinite;
+        }
+
+        .led-visual.alternate-led2 {
+            animation: alternateLed2 1s infinite;
+        }
+
+        @keyframes alternateLed1 {
+            0%, 49.99%, 100% {
+                filter: brightness(1.08);
+                box-shadow:
+                    0 0 28px rgba(34, 197, 94, 0.55),
+                    0 0 64px rgba(34, 197, 94, 0.24);
+                background: radial-gradient(circle at 35% 25%, #bbf7d0, #22c55e 46%, #15803d 100%);
+            }
+
+            50%, 99.99% {
+                filter: brightness(0.88);
+                box-shadow:
+                    inset 0 4px 18px rgba(255, 255, 255, 0.45),
+                    inset 0 -14px 28px rgba(15, 23, 42, 0.15),
+                    0 14px 24px rgba(15, 23, 42, 0.08);
+                background: radial-gradient(circle at 35% 25%, #e2e8f0, #cbd5e1 60%, #94a3b8 100%);
+            }
+        }
+
+        @keyframes alternateLed2 {
+            0%, 49.99%, 100% {
+                filter: brightness(0.88);
+                box-shadow:
+                    inset 0 4px 18px rgba(255, 255, 255, 0.45),
+                    inset 0 -14px 28px rgba(15, 23, 42, 0.15),
+                    0 14px 24px rgba(15, 23, 42, 0.08);
+                background: radial-gradient(circle at 35% 25%, #e2e8f0, #cbd5e1 60%, #94a3b8 100%);
+            }
+
+            50%, 99.99% {
+                filter: brightness(1.08);
+                box-shadow:
+                    0 0 28px rgba(34, 197, 94, 0.55),
+                    0 0 64px rgba(34, 197, 94, 0.24);
+                background: radial-gradient(circle at 35% 25%, #bbf7d0, #22c55e 46%, #15803d 100%);
+            }
+        }
+
+        .led-info {
+            flex: 1;
+        }
+
+        .status-text {
+            position: relative;
+            display: inline-block;
+            min-width: 110px;
+            min-height: 44px;
+            font-size: 40px;
+            font-weight: 950;
+            line-height: 1;
+            letter-spacing: -0.8px;
+            margin-bottom: 10px;
+        }
+
+        .on-text {
+            color: var(--green-dark);
+        }
+
+        .off-text {
+            color: var(--red-dark);
+        }
+
+        .status-text.blink-text {
+            color: var(--yellow-dark);
+            font-size: 34px;
+            white-space: nowrap;
+        }
+
+        .status-text.alternate-text {
+            color: var(--purple-dark);
+            font-size: 30px;
+            white-space: nowrap;
+        }
+
+        .mode-text {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .mode-text strong {
+            color: var(--blue-dark);
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            border: 0;
+            min-height: 46px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            color: white;
+            font-weight: 850;
+            cursor: pointer;
+            font-size: 14px;
+            letter-spacing: 0.1px;
+            transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.03);
+        }
+
+        button:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn-on {
+            background: linear-gradient(135deg, var(--green), var(--green-dark));
+            box-shadow: 0 10px 22px rgba(22, 163, 74, 0.20);
+        }
+
+        .btn-off {
+            background: linear-gradient(135deg, var(--red), var(--red-dark));
+            box-shadow: 0 10px 22px rgba(220, 38, 38, 0.18);
+        }
+
+        .btn-blink {
+            background: linear-gradient(135deg, var(--yellow), var(--yellow-dark));
+            box-shadow: 0 10px 22px rgba(245, 158, 11, 0.20);
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.20);
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, var(--purple), #6d28d9);
+            box-shadow: 0 10px 22px rgba(124, 58, 237, 0.20);
+        }
+
+        .btn-ghost {
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 22px;
+            margin-top: 22px;
+        }
+
+        .control-card {
+            padding: 26px;
+        }
+
+        .control-card h2 {
+            margin: 0 0 12px;
+            font-size: 22px;
+            letter-spacing: -0.2px;
+            color: var(--text-main);
+        }
+
+        .control-card p {
+            margin: 0 0 20px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .wide-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .alternate-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .message-card {
+            margin-top: 22px;
+            padding: 22px 26px;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .message-card .label {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .system-mode {
+            color: var(--blue-dark);
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .message-box {
+            padding: 16px;
+            border-radius: 18px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            line-height: 1.55;
+            font-weight: 500;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            padding: 14px 18px;
+            border-radius: 16px;
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid var(--border);
+            box-shadow: 0 18px 50px rgba(15, 23, 42, 0.16);
+            transition: all 0.25s ease;
+            z-index: 10;
+            font-weight: 700;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 900px) {
+            .hero-top {
+                flex-direction: column;
+            }
+
+            .hero-panel {
+                width: 100%;
+            }
+
+            .hero-stats,
+            .dashboard,
+            .control-grid,
+            .message-card {
+                grid-template-columns: 1fr;
+            }
+
+            .button-row,
+            .wide-buttons,
+            .alternate-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .led-visual-wrap {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .page {
+                width: min(100% - 20px, 1180px);
+                padding-top: 14px;
+            }
+
+            .hero,
+            .led-card,
+            .control-card,
+            .message-card {
+                border-radius: 22px;
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+
+            .status-text {
+                font-size: 34px;
+                min-height: 38px;
+            }
+
+            .status-text.blink-text {
+                font-size: 28px;
+            }
+
+            .status-text.alternate-text {
+                font-size: 26px;
+            }
+
+            .hero-stats {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page">
+    <section class="hero">
+        <div class="hero-top">
+            <div>
+                <div class="eyebrow">
+                    <span class="pulse-dot"></span>
+                    Raspberry Pi GPIO Dashboard
+                </div>
+
+                <h1>Điều khiển 2 LED qua Web Server</h1>
+
+                <p class="subtitle">
+                    Giao diện điều khiển LED trực quan: bật, tắt, nhấp nháy từng LED,
+                    bật/tắt cả hai LED và chế độ nháy qua lại theo thời gian thực.
+                </p>
+            </div>
+
+            <div class="hero-panel">
+                <div class="system-label">Chế độ hệ thống hiện tại</div>
+                <div class="system-value">
+                    <span class="pulse-dot"></span>
+                    <span id="systemMode">manual</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-stats">
+            <div class="stat-card">
+                <div class="stat-title">LED đang bật</div>
+                <div id="activeCount" class="stat-value">0 / 2</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">LED 1 mode</div>
+                <div id="heroLed1Mode" class="stat-value">OFF</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">LED 2 mode</div>
+                <div id="heroLed2Mode" class="stat-value">OFF</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard">
+        <article class="led-card">
+            <div class="led-content">
+                <div class="card-header">
+                    <h2 class="card-title">LED 1</h2>
+                    <span id="led1Chip" class="chip off">● OFF</span>
+                </div>
+
+                <div class="led-visual-wrap">
+                    <div id="led1Visual" class="led-visual off"></div>
+
+                    <div class="led-info">
+                        <div id="led1Status" class="status-text off-text">OFF</div>
+                        <div class="mode-text">
+                            Chế độ hiện tại:
+                            <strong id="led1Mode">OFF</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-row">
+                    <button class="btn-on" onclick="sendCommand('/api/led1/on')">
+                        Bật
+                    </button>
+
+                    <button class="btn-off" onclick="sendCommand('/api/led1/off')">
+                        Tắt
+                    </button>
+
+                    <button class="btn-blink" onclick="sendCommand('/api/led1/blink')">
+                        Nhấp nháy
+                    </button>
+                </div>
+            </div>
+        </article>
+
+        <article class="led-card">
+            <div class="led-content">
+                <div class="card-header">
+                    <h2 class="card-title">LED 2</h2>
+                    <span id="led2Chip" class="chip off">● OFF</span>
+                </div>
+
+                <div class="led-visual-wrap">
+                    <div id="led2Visual" class="led-visual off"></div>
+
+                    <div class="led-info">
+                        <div id="led2Status" class="status-text off-text">OFF</div>
+                        <div class="mode-text">
+                            Chế độ hiện tại:
+                            <strong id="led2Mode">OFF</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-row">
+                    <button class="btn-on" onclick="sendCommand('/api/led2/on')">
+                        Bật
+                    </button>
+
+                    <button class="btn-off" onclick="sendCommand('/api/led2/off')">
+                        Tắt
+                    </button>
+
+                    <button class="btn-blink" onclick="sendCommand('/api/led2/blink')">
+                        Nhấp nháy
+                    </button>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="control-grid">
+        <div class="control-card">
+            <h2>Điều khiển cả 2 LED</h2>
+            <p>
+                Áp dụng nhanh cùng một trạng thái cho cả LED 1 và LED 2.
+            </p>
+
+            <div class="wide-buttons">
+                <button class="btn-on" onclick="sendCommand('/api/all/on')">
+                    Bật cả 2
+                </button>
+
+                <button class="btn-off" onclick="sendCommand('/api/all/off')">
+                    Tắt cả 2
+                </button>
+
+                <button class="btn-blink" onclick="sendCommand('/api/all/blink')">
+                    Cùng nhấp nháy
+                </button>
+            </div>
+        </div>
+
+        <div class="control-card">
+            <h2>Chế độ nháy qua lại</h2>
+            <p>
+                LED 1 sáng thì LED 2 tắt, sau đó đảo trạng thái liên tục.
+            </p>
+
+            <div class="alternate-buttons">
+                <button class="btn-purple" onclick="sendCommand('/api/alternate/start')">
+                    Bật nháy qua lại
+                </button>
+
+                <button class="btn-ghost" onclick="sendCommand('/api/alternate/stop')">
+                    Dừng chế độ
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="message-card">
+        <div>
+            <div class="label">Thông báo hệ thống</div>
+            <div class="system-mode">GPIO Control Active</div>
+        </div>
+
+        <div id="message" class="message-box">
+            Hệ thống sẵn sàng.
+        </div>
+    </section>
+</div>
+
+<div id="toast" class="toast">Đã gửi lệnh</div>
+
+<script>
+    function formatMode(mode, systemMode) {
+        if (systemMode === "alternate") return "NHÁY QUA LẠI";
+        if (mode === "on") return "BẬT";
+        if (mode === "off") return "TẮT";
+        if (mode === "blink") return "NHẤP NHÁY";
+        return mode;
+    }
+
+    function chipText(status, mode, systemMode) {
+        if (systemMode === "alternate") return "● ALTERNATE";
+        if (mode === "blink") return "● BLINK";
+        return status === "ON" ? "● ON" : "● OFF";
+    }
+
+    function visualClass(status, mode, systemMode, ledNumber) {
+        if (systemMode === "alternate") {
+            return ledNumber === 1
+                ? "led-visual alternate-led1"
+                : "led-visual alternate-led2";
+        }
+
+        if (mode === "blink") return "led-visual blink";
+
+        return status === "ON" ? "led-visual on" : "led-visual off";
+    }
+
+    function chipClass(status, mode, systemMode) {
+        if (systemMode === "alternate") return "chip alternate";
+        if (mode === "blink") return "chip blink";
+        return status === "ON" ? "chip on" : "chip off";
+    }
+
+    function statusClass(status, mode, systemMode) {
+        if (systemMode === "alternate") {
+            return "status-text alternate-text";
+        }
+
+        if (mode === "blink") {
+            return "status-text blink-text";
+        }
+
+        return status === "ON" ? "status-text on-text" : "status-text off-text";
+    }
+
+    function showToast(text) {
+        const toast = document.getElementById("toast");
+        toast.innerText = text;
+        toast.classList.add("show");
+
+        setTimeout(function () {
+            toast.classList.remove("show");
+        }, 1800);
+    }
+
+    function updateStatus(status) {
+        const led1Physical = status.gpio_status.led1;
+        const led2Physical = status.gpio_status.led2;
+
+        const led1ModeRaw = status.led_modes.led1;
+        const led2ModeRaw = status.led_modes.led2;
+
+        const systemModeRaw = status.system_mode;
+
+        const led1Mode = formatMode(led1ModeRaw, systemModeRaw);
+        const led2Mode = formatMode(led2ModeRaw, systemModeRaw);
+
+        /*
+            Chỉ xử lý hiển thị giao diện:
+            - system_mode === "alternate": giao diện hiển thị nháy qua lại đối pha.
+            - mode === "blink": giao diện hiển thị chữ "NHẤP NHÁY", không đổi ON/OFF liên tục.
+            - Không thay đổi API, không gửi thêm lệnh, không ảnh hưởng điều khiển LED thật.
+        */
+        if (systemModeRaw === "alternate") {
+            document.getElementById("led1Status").innerText = "NHÁY QUA LẠI";
+            document.getElementById("led2Status").innerText = "NHÁY QUA LẠI";
+        } else {
+            document.getElementById("led1Status").innerText =
+                led1ModeRaw === "blink" ? "NHẤP NHÁY" : led1Physical;
+
+            document.getElementById("led2Status").innerText =
+                led2ModeRaw === "blink" ? "NHẤP NHÁY" : led2Physical;
+        }
+
+        document.getElementById("led1Status").className =
+            statusClass(led1Physical, led1ModeRaw, systemModeRaw);
+
+        document.getElementById("led2Status").className =
+            statusClass(led2Physical, led2ModeRaw, systemModeRaw);
+
+        document.getElementById("led1Mode").innerText = led1Mode;
+        document.getElementById("led2Mode").innerText = led2Mode;
+
+        document.getElementById("heroLed1Mode").innerText = led1Mode;
+        document.getElementById("heroLed2Mode").innerText = led2Mode;
+
+        document.getElementById("led1Visual").className =
+            visualClass(led1Physical, led1ModeRaw, systemModeRaw, 1);
+
+        document.getElementById("led2Visual").className =
+            visualClass(led2Physical, led2ModeRaw, systemModeRaw, 2);
+
+        document.getElementById("led1Chip").className =
+            chipClass(led1Physical, led1ModeRaw, systemModeRaw);
+
+        document.getElementById("led2Chip").className =
+            chipClass(led2Physical, led2ModeRaw, systemModeRaw);
+
+        document.getElementById("led1Chip").innerText =
+            chipText(led1Physical, led1ModeRaw, systemModeRaw);
+
+        document.getElementById("led2Chip").innerText =
+            chipText(led2Physical, led2ModeRaw, systemModeRaw);
+
+        let activeCount;
+
+        if (systemModeRaw === "alternate") {
+            activeCount = 1;
+        } else {
+            activeCount =
+                (led1ModeRaw === "blink" || led1Physical === "ON" ? 1 : 0) +
+                (led2ModeRaw === "blink" || led2Physical === "ON" ? 1 : 0);
+        }
+
+        document.getElementById("activeCount").innerText = activeCount + " / 2";
+
+        if (systemModeRaw === "alternate") {
+            document.getElementById("systemMode").innerText = "NHÁY QUA LẠI";
+        } else {
+            document.getElementById("systemMode").innerText = "MANUAL";
+        }
+    }
+
+    function sendCommand(url) {
+        fetch(url, {
+            method: "POST"
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("message").innerText = data.message;
+
+            if (data.status) {
+                updateStatus(data.status);
+            }
+
+            showToast(data.message || "Đã gửi lệnh thành công");
+        })
+        .catch(error => {
+            const message = "Lỗi kết nối đến Raspberry Pi: " + error;
+            document.getElementById("message").innerText = message;
+            showToast("Không gửi được lệnh");
+        });
+    }
+
+    function loadStatus() {
+        fetch("/api/status")
+            .then(response => response.json())
+            .then(status => {
+                updateStatus(status);
+            })
+            .catch(error => {
+                document.getElementById("message").innerText =
+                    "Không lấy được trạng thái LED: " + error;
+            });
+    }
+
+    setInterval(loadStatus, 500);
+    loadStatus();
+</script>
+</body>
+</html>
