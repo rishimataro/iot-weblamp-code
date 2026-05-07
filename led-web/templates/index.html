@@ -4,18 +4,15 @@
     <meta charset="UTF-8">
     <meta http-equiv="Content-Language" content="vi">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Điều khiển 2 LED - Raspberry Pi</title>
+    <title>Điều khiển từng LED - Raspberry Pi</title>
 
     <style>
         :root {
             --bg-main: #f4f7fb;
-            --bg-soft: #eaf1fb;
             --bg-card: #ffffff;
-            --bg-card-soft: #f8fafc;
 
             --text-main: #0f172a;
             --text-muted: #64748b;
-            --text-soft: #94a3b8;
 
             --border: #e2e8f0;
 
@@ -34,10 +31,6 @@
             --blue: #2563eb;
             --blue-soft: #dbeafe;
             --blue-dark: #1d4ed8;
-
-            --purple: #7c3aed;
-            --purple-soft: #ede9fe;
-            --purple-dark: #6d28d9;
 
             --shadow-card: 0 16px 38px rgba(15, 23, 42, 0.08);
             --shadow-soft: 0 10px 24px rgba(15, 23, 42, 0.06);
@@ -62,10 +55,7 @@
                 linear-gradient(135deg, #f8fafc 0%, #eef4ff 48%, #f4f7fb 100%);
         }
 
-        button,
-        input,
-        textarea,
-        select {
+        button {
             font-family: inherit;
         }
 
@@ -226,7 +216,6 @@
         }
 
         .led-card,
-        .control-card,
         .message-card {
             border: 1px solid var(--border);
             border-radius: 28px;
@@ -300,12 +289,6 @@
             border-color: rgba(245, 158, 11, 0.30);
         }
 
-        .chip.alternate {
-            color: var(--purple-dark);
-            background: var(--purple-soft);
-            border-color: rgba(124, 58, 237, 0.28);
-        }
-
         .led-visual-wrap {
             display: flex;
             align-items: center;
@@ -355,11 +338,6 @@
             background: radial-gradient(circle at 35% 25%, #e2e8f0, #cbd5e1 60%, #94a3b8 100%);
         }
 
-        /*
-            Chế độ nhấp nháy cùng lúc:
-            - Dùng cho nút "Nhấp nháy" từng LED hoặc "Cùng nhấp nháy".
-            - Hai LED có cùng class blink thì sẽ nháy cùng pha.
-        */
         .led-visual.blink {
             animation: ledBlink 1s infinite;
         }
@@ -380,59 +358,6 @@
                     inset 0 -14px 28px rgba(15, 23, 42, 0.15),
                     0 14px 24px rgba(15, 23, 42, 0.08);
                 background: radial-gradient(circle at 35% 25%, #e2e8f0, #cbd5e1 60%, #94a3b8 100%);
-            }
-        }
-
-        /*
-            Chế độ nháy qua lại:
-            - Chỉ dùng để hiển thị giao diện.
-            - Không gửi thêm lệnh xuống Raspberry Pi.
-            - LED 1 sáng ở nửa chu kỳ đầu.
-            - LED 2 sáng ở nửa chu kỳ sau.
-        */
-        .led-visual.alternate-led1 {
-            animation: alternateLed1 1s infinite;
-        }
-
-        .led-visual.alternate-led2 {
-            animation: alternateLed2 1s infinite;
-        }
-
-        @keyframes alternateLed1 {
-            0%, 49.99%, 100% {
-                filter: brightness(1.08);
-                box-shadow:
-                    0 0 28px rgba(34, 197, 94, 0.55),
-                    0 0 64px rgba(34, 197, 94, 0.24);
-                background: radial-gradient(circle at 35% 25%, #bbf7d0, #22c55e 46%, #15803d 100%);
-            }
-
-            50%, 99.99% {
-                filter: brightness(0.88);
-                box-shadow:
-                    inset 0 4px 18px rgba(255, 255, 255, 0.45),
-                    inset 0 -14px 28px rgba(15, 23, 42, 0.15),
-                    0 14px 24px rgba(15, 23, 42, 0.08);
-                background: radial-gradient(circle at 35% 25%, #e2e8f0, #cbd5e1 60%, #94a3b8 100%);
-            }
-        }
-
-        @keyframes alternateLed2 {
-            0%, 49.99%, 100% {
-                filter: brightness(0.88);
-                box-shadow:
-                    inset 0 4px 18px rgba(255, 255, 255, 0.45),
-                    inset 0 -14px 28px rgba(15, 23, 42, 0.15),
-                    0 14px 24px rgba(15, 23, 42, 0.08);
-                background: radial-gradient(circle at 35% 25%, #e2e8f0, #cbd5e1 60%, #94a3b8 100%);
-            }
-
-            50%, 99.99% {
-                filter: brightness(1.08);
-                box-shadow:
-                    0 0 28px rgba(34, 197, 94, 0.55),
-                    0 0 64px rgba(34, 197, 94, 0.24);
-                background: radial-gradient(circle at 35% 25%, #bbf7d0, #22c55e 46%, #15803d 100%);
             }
         }
 
@@ -460,15 +385,9 @@
             color: var(--red-dark);
         }
 
-        .status-text.blink-text {
+        .blink-text {
             color: var(--yellow-dark);
             font-size: 34px;
-            white-space: nowrap;
-        }
-
-        .status-text.alternate-text {
-            color: var(--purple-dark);
-            font-size: 30px;
             white-space: nowrap;
         }
 
@@ -524,58 +443,6 @@
         .btn-blink {
             background: linear-gradient(135deg, var(--yellow), var(--yellow-dark));
             box-shadow: 0 10px 22px rgba(245, 158, 11, 0.20);
-        }
-
-        .btn-blue {
-            background: linear-gradient(135deg, var(--blue), var(--blue-dark));
-            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.20);
-        }
-
-        .btn-purple {
-            background: linear-gradient(135deg, var(--purple), #6d28d9);
-            box-shadow: 0 10px 22px rgba(124, 58, 237, 0.20);
-        }
-
-        .btn-ghost {
-            background: #f1f5f9;
-            color: var(--text-main);
-            border: 1px solid var(--border);
-        }
-
-        .control-grid {
-            display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 22px;
-            margin-top: 22px;
-        }
-
-        .control-card {
-            padding: 26px;
-        }
-
-        .control-card h2 {
-            margin: 0 0 12px;
-            font-size: 22px;
-            letter-spacing: -0.2px;
-            color: var(--text-main);
-        }
-
-        .control-card p {
-            margin: 0 0 20px;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-
-        .wide-buttons {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-        }
-
-        .alternate-buttons {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
         }
 
         .message-card {
@@ -644,14 +511,11 @@
 
             .hero-stats,
             .dashboard,
-            .control-grid,
             .message-card {
                 grid-template-columns: 1fr;
             }
 
-            .button-row,
-            .wide-buttons,
-            .alternate-buttons {
+            .button-row {
                 grid-template-columns: 1fr;
             }
 
@@ -669,7 +533,6 @@
 
             .hero,
             .led-card,
-            .control-card,
             .message-card {
                 border-radius: 22px;
                 padding: 20px;
@@ -684,16 +547,8 @@
                 min-height: 38px;
             }
 
-            .status-text.blink-text {
+            .blink-text {
                 font-size: 28px;
-            }
-
-            .status-text.alternate-text {
-                font-size: 26px;
-            }
-
-            .hero-stats {
-                gap: 10px;
             }
         }
     </style>
@@ -709,37 +564,37 @@
                     Raspberry Pi GPIO Dashboard
                 </div>
 
-                <h1>Điều khiển 2 LED qua Web Server</h1>
+                <h1>Điều khiển từng LED qua Web Server</h1>
 
                 <p class="subtitle">
-                    Giao diện điều khiển LED trực quan: bật, tắt, nhấp nháy từng LED,
-                    bật/tắt cả hai LED và chế độ nháy qua lại theo thời gian thực.
+                    Giao diện điều khiển LED trực quan: mỗi LED được điều khiển độc lập
+                    với ba trạng thái Bật, Tắt và Nhấp nháy.
                 </p>
             </div>
 
             <div class="hero-panel">
-                <div class="system-label">Chế độ hệ thống hiện tại</div>
+                <div class="system-label">Chế độ hệ thống</div>
                 <div class="system-value">
                     <span class="pulse-dot"></span>
-                    <span id="systemMode">manual</span>
+                    <span>ĐIỀU KHIỂN TỪNG LED</span>
                 </div>
             </div>
         </div>
 
         <div class="hero-stats">
             <div class="stat-card">
-                <div class="stat-title">LED đang bật</div>
+                <div class="stat-title">LED đang hoạt động</div>
                 <div id="activeCount" class="stat-value">0 / 2</div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-title">LED 1 mode</div>
-                <div id="heroLed1Mode" class="stat-value">OFF</div>
+                <div id="heroLed1Mode" class="stat-value">TẮT</div>
             </div>
 
             <div class="stat-card">
                 <div class="stat-title">LED 2 mode</div>
-                <div id="heroLed2Mode" class="stat-value">OFF</div>
+                <div id="heroLed2Mode" class="stat-value">TẮT</div>
             </div>
         </div>
     </section>
@@ -759,7 +614,7 @@
                         <div id="led1Status" class="status-text off-text">OFF</div>
                         <div class="mode-text">
                             Chế độ hiện tại:
-                            <strong id="led1Mode">OFF</strong>
+                            <strong id="led1Mode">TẮT</strong>
                         </div>
                     </div>
                 </div>
@@ -794,7 +649,7 @@
                         <div id="led2Status" class="status-text off-text">OFF</div>
                         <div class="mode-text">
                             Chế độ hiện tại:
-                            <strong id="led2Mode">OFF</strong>
+                            <strong id="led2Mode">TẮT</strong>
                         </div>
                     </div>
                 </div>
@@ -816,46 +671,6 @@
         </article>
     </section>
 
-    <section class="control-grid">
-        <div class="control-card">
-            <h2>Điều khiển cả 2 LED</h2>
-            <p>
-                Áp dụng nhanh cùng một trạng thái cho cả LED 1 và LED 2.
-            </p>
-
-            <div class="wide-buttons">
-                <button class="btn-on" onclick="sendCommand('/api/all/on')">
-                    Bật cả 2
-                </button>
-
-                <button class="btn-off" onclick="sendCommand('/api/all/off')">
-                    Tắt cả 2
-                </button>
-
-                <button class="btn-blink" onclick="sendCommand('/api/all/blink')">
-                    Cùng nhấp nháy
-                </button>
-            </div>
-        </div>
-
-        <div class="control-card">
-            <h2>Chế độ nháy qua lại</h2>
-            <p>
-                LED 1 sáng thì LED 2 tắt, sau đó đảo trạng thái liên tục.
-            </p>
-
-            <div class="alternate-buttons">
-                <button class="btn-purple" onclick="sendCommand('/api/alternate/start')">
-                    Bật nháy qua lại
-                </button>
-
-                <button class="btn-ghost" onclick="sendCommand('/api/alternate/stop')">
-                    Dừng chế độ
-                </button>
-            </div>
-        </div>
-    </section>
-
     <section class="message-card">
         <div>
             <div class="label">Thông báo hệ thống</div>
@@ -871,43 +686,35 @@
 <div id="toast" class="toast">Đã gửi lệnh</div>
 
 <script>
-    function formatMode(mode, systemMode) {
-        if (systemMode === "alternate") return "NHÁY QUA LẠI";
+    function formatMode(mode) {
         if (mode === "on") return "BẬT";
         if (mode === "off") return "TẮT";
         if (mode === "blink") return "NHẤP NHÁY";
         return mode;
     }
 
-    function chipText(status, mode, systemMode) {
-        if (systemMode === "alternate") return "● ALTERNATE";
+    function chipText(status, mode) {
         if (mode === "blink") return "● BLINK";
         return status === "ON" ? "● ON" : "● OFF";
     }
 
-    function visualClass(status, mode, systemMode, ledNumber) {
-        if (systemMode === "alternate") {
-            return ledNumber === 1
-                ? "led-visual alternate-led1"
-                : "led-visual alternate-led2";
+    function visualClass(status, mode) {
+        if (mode === "blink") {
+            return "led-visual blink";
         }
-
-        if (mode === "blink") return "led-visual blink";
 
         return status === "ON" ? "led-visual on" : "led-visual off";
     }
 
-    function chipClass(status, mode, systemMode) {
-        if (systemMode === "alternate") return "chip alternate";
-        if (mode === "blink") return "chip blink";
+    function chipClass(status, mode) {
+        if (mode === "blink") {
+            return "chip blink";
+        }
+
         return status === "ON" ? "chip on" : "chip off";
     }
 
-    function statusClass(status, mode, systemMode) {
-        if (systemMode === "alternate") {
-            return "status-text alternate-text";
-        }
-
+    function statusClass(status, mode) {
         if (mode === "blink") {
             return "status-text blink-text";
         }
@@ -925,6 +732,24 @@
         }, 1800);
     }
 
+    function updateLedUI(ledNumber, physicalStatus, modeRaw) {
+        const prefix = "led" + ledNumber;
+
+        const modeText = formatMode(modeRaw);
+        const displayStatus = modeRaw === "blink" ? "NHẤP NHÁY" : physicalStatus;
+
+        document.getElementById(prefix + "Status").innerText = displayStatus;
+        document.getElementById(prefix + "Status").className = statusClass(physicalStatus, modeRaw);
+
+        document.getElementById(prefix + "Mode").innerText = modeText;
+        document.getElementById("heroLed" + ledNumber + "Mode").innerText = modeText;
+
+        document.getElementById(prefix + "Visual").className = visualClass(physicalStatus, modeRaw);
+
+        document.getElementById(prefix + "Chip").className = chipClass(physicalStatus, modeRaw);
+        document.getElementById(prefix + "Chip").innerText = chipText(physicalStatus, modeRaw);
+    }
+
     function updateStatus(status) {
         const led1Physical = status.gpio_status.led1;
         const led2Physical = status.gpio_status.led2;
@@ -932,75 +757,14 @@
         const led1ModeRaw = status.led_modes.led1;
         const led2ModeRaw = status.led_modes.led2;
 
-        const systemModeRaw = status.system_mode;
+        updateLedUI(1, led1Physical, led1ModeRaw);
+        updateLedUI(2, led2Physical, led2ModeRaw);
 
-        const led1Mode = formatMode(led1ModeRaw, systemModeRaw);
-        const led2Mode = formatMode(led2ModeRaw, systemModeRaw);
-
-        /*
-            Chỉ xử lý hiển thị giao diện:
-            - system_mode === "alternate": giao diện hiển thị nháy qua lại đối pha.
-            - mode === "blink": giao diện hiển thị chữ "NHẤP NHÁY", không đổi ON/OFF liên tục.
-            - Không thay đổi API, không gửi thêm lệnh, không ảnh hưởng điều khiển LED thật.
-        */
-        if (systemModeRaw === "alternate") {
-            document.getElementById("led1Status").innerText = "NHÁY QUA LẠI";
-            document.getElementById("led2Status").innerText = "NHÁY QUA LẠI";
-        } else {
-            document.getElementById("led1Status").innerText =
-                led1ModeRaw === "blink" ? "NHẤP NHÁY" : led1Physical;
-
-            document.getElementById("led2Status").innerText =
-                led2ModeRaw === "blink" ? "NHẤP NHÁY" : led2Physical;
-        }
-
-        document.getElementById("led1Status").className =
-            statusClass(led1Physical, led1ModeRaw, systemModeRaw);
-
-        document.getElementById("led2Status").className =
-            statusClass(led2Physical, led2ModeRaw, systemModeRaw);
-
-        document.getElementById("led1Mode").innerText = led1Mode;
-        document.getElementById("led2Mode").innerText = led2Mode;
-
-        document.getElementById("heroLed1Mode").innerText = led1Mode;
-        document.getElementById("heroLed2Mode").innerText = led2Mode;
-
-        document.getElementById("led1Visual").className =
-            visualClass(led1Physical, led1ModeRaw, systemModeRaw, 1);
-
-        document.getElementById("led2Visual").className =
-            visualClass(led2Physical, led2ModeRaw, systemModeRaw, 2);
-
-        document.getElementById("led1Chip").className =
-            chipClass(led1Physical, led1ModeRaw, systemModeRaw);
-
-        document.getElementById("led2Chip").className =
-            chipClass(led2Physical, led2ModeRaw, systemModeRaw);
-
-        document.getElementById("led1Chip").innerText =
-            chipText(led1Physical, led1ModeRaw, systemModeRaw);
-
-        document.getElementById("led2Chip").innerText =
-            chipText(led2Physical, led2ModeRaw, systemModeRaw);
-
-        let activeCount;
-
-        if (systemModeRaw === "alternate") {
-            activeCount = 1;
-        } else {
-            activeCount =
-                (led1ModeRaw === "blink" || led1Physical === "ON" ? 1 : 0) +
-                (led2ModeRaw === "blink" || led2Physical === "ON" ? 1 : 0);
-        }
+        const activeCount =
+            (led1ModeRaw === "blink" || led1Physical === "ON" ? 1 : 0) +
+            (led2ModeRaw === "blink" || led2Physical === "ON" ? 1 : 0);
 
         document.getElementById("activeCount").innerText = activeCount + " / 2";
-
-        if (systemModeRaw === "alternate") {
-            document.getElementById("systemMode").innerText = "NHÁY QUA LẠI";
-        } else {
-            document.getElementById("systemMode").innerText = "MANUAL";
-        }
     }
 
     function sendCommand(url) {
